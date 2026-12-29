@@ -20,11 +20,36 @@ main() {
     case "${1-paradoxica}" in
         -h|--help) echo 'Usage: sh install.sh [tool] (default paradoxica)'; return ;;
         binaria)
-            cmd='binaria'; version='0.0.1'; expected='d43529f183d604d4f88211b4ff60e6078293a03c0cd6b89ea64e5a9ee4d03e10'
+            cmd='binaria'; version='0.0.1'; expected='2a8df8058aad3ed5a6730c25e49c02f05a83bb81751996704beb4f737be166ac'
             payload() {
                 cat <<'END_SCRIPT'
 #!/bin/sh
-printf '%s\n' 'binaria 0.0.1' 'PARADOXICA Ltd' 'https://paradoxica.co.uk'
+# PARADOXICA Ltd.
+case "${1-}" in
+    --version|-V) echo 'binaria 0.0.1'; exit 0 ;;
+    --help|-h|'') printf '%s\n' 'Usage: binaria FILE ...' 'Identify build outputs by file signature without running them.'; exit 0 ;;
+esac
+status=0
+for file do
+    if [ ! -f "$file" ] || ! bytes=$(od -An -tx1 -N4 < "$file"); then
+        printf '%s  unreadable\n' "$file" >&2
+        status=1
+        continue
+    fi
+    case "$(printf '%s' "$bytes" | tr -d '[:space:]')" in
+        7f454c46) format='ELF' ;;
+        0061736d) format='WebAssembly' ;;
+        feedface|cefaedfe) format='Mach-O 32' ;;
+        feedfacf|cffaedfe) format='Mach-O 64' ;;
+        cafebabe) format='Universal Mach-O or Java class' ;;
+        bebafeca|cafebabf|bfbafeca) format='Universal Mach-O' ;;
+        4d5a*) format='DOS or Windows image' ;;
+        2321*) format='Script' ;;
+        *) format='Unknown' ;;
+    esac
+    printf '%s  %s\n' "$file" "$format"
+done
+exit "$status"
 END_SCRIPT
             }
             ;;
