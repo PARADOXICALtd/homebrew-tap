@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "paradoxai",
+  "npm": "paradoxai",
+  "cargo": "paradoxai",
+  "pypi": "paradoxai",
+  "gem": "paradoxai"
+}

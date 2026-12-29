@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dox5"
+version = "0.0.1"
+description = "Command-line tool from PARADOXICA Ltd: dox5"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+authors = [{ name = "PARADOXICA Ltd" }]
+
+[project.urls]
+Homepage = "https://paradoxica.co.uk"
+Repository = "https://github.com/PARADOXICALtd/homebrew-tap"
+
+[project.scripts]
+dox5 = "dox5:main"
+
+[tool.setuptools]
+packages = ["dox5"]

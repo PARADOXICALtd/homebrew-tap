@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "dox5",
+  "npm": "dox5",
+  "cargo": "dox5",
+  "pypi": "dox5",
+  "gem": "dox5"
+}

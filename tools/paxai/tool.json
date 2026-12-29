@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "paxai",
+  "npm": "paxai",
+  "cargo": "paxai",
+  "pypi": "paxai",
+  "gem": "paxai"
+}

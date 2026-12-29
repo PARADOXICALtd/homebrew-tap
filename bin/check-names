@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Check public listings without signing in, installing or publishing."""
+import argparse
+import concurrent.futures
+import json
+from pathlib import Path
+import re
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parent.parent
+AGENT = "PARADOXICA-Name-Check/0.0.1 (https://github.com/PARADOXICALtd/homebrew-tap)"
+URLS = {
+    "npm/Bun": "https://registry.npmjs.org/{}",
+    "Cargo": "https://crates.io/api/v1/crates/{}",
+    "PyPI": "https://pypi.org/pypi/{}/json",
+    "RubyGems": "https://rubygems.org/api/v1/gems/{}.json",
+    "Brew core": "https://formulae.brew.sh/api/formula/{}.json",
+}
+FIELDS = dict(zip(URLS, ["npm", "cargo", "pypi", "gem", None]))
+
+
+def lookup(service, name):
+    url = URLS[service].format(quote(name, safe=""))
+    request = Request(url, headers={"User-Agent": AGENT, "Accept": "application/json"})
+    try:
+        with urlopen(request, timeout=12) as response:
+            data = json.load(response)
+            if service == "Cargo":
+                data = data["crate"]
+            if service == "PyPI":
+                data = data["info"]
+            if data.get("name") or data.get("id") or data.get("_id"):
+                return "listed"
+    except HTTPError as exc:
+        if exc.code == 404:
+            return "unlisted"
+        return f"HTTP {exc.code}"
+    except (ValueError, KeyError, AttributeError, URLError, OSError):
+        pass
+    return "unknown"
+
+
+def column(service, names):
+    results = {}
+    for name in dict.fromkeys(names):
+        if results:
+            time.sleep(1.05 if service == "Cargo" else 0.25)
+        result = lookup(service, name)
+        results[name] = result
+        if result == "HTTP 429":
+            break
+    return [results.get(name, "unknown") for name in names]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="Bare names. Defaults to all tools in this checkout.")
+    parser.add_argument("--packages", action="store_true", help="Check the mapped distribution names instead.")
+    parser.add_argument("--json", action="store_true", help="Include actual query names in JSON.")
+    args = parser.parse_args()
+    tools = {f.parent.name: json.loads(f.read_text()) for f in sorted(ROOT.glob("tools/*/tool.json"))}
+    names = list(dict.fromkeys(args.names or tools))
+    if not names or not all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", n) for n in names):
+        parser.error("Use a short package name with lowercase letters, digits and hyphens.")
+    if args.packages and not set(names) <= tools.keys():
+        parser.error("--packages needs names that have a tool.json in this checkout")
+    queries = {s: [tools[n][field] if args.packages and field else n for n in names]
+               for s, field in FIELDS.items()}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(URLS)) as pool:
+        futures = {s: pool.submit(column, s, values) for s, values in queries.items()}
+        output = {s: result.result() for s, result in futures.items()}
+    if args.json:
+        print(json.dumps({n: {s: {"name": queries[s][i], "status": output[s][i]}
+                              for s in URLS} for i, n in enumerate(names)}, indent=2))
+    else:
+        width = max(12, max(map(len, names)))
+        print(f"{'Tool':<{width}}", *(f"{s:>11}" for s in URLS))
+        for i, name in enumerate(names):
+            print(f"{name:<{width}}", *(f"{output[s][i]:>11}" for s in URLS))
+        print("Unlisted means no public entry was found. It does not establish availability or ownership.")
+        if args.packages:
+            print("Showing mapped package names. Use --json for their spellings.")
+    return int(any(status not in ("listed", "unlisted") for c in output.values() for status in c))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

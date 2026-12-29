@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "doxpax",
+  "npm": "doxpax",
+  "cargo": "doxpax",
+  "pypi": "doxpax",
+  "gem": "doxpax"
+}

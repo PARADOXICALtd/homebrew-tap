@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "paraai",
+  "npm": "paraai",
+  "cargo": "paraai",
+  "pypi": "paraai",
+  "gem": "paraai"
+}

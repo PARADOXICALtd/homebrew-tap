@@ -1,0 +1,23 @@
+{
+  "name": "paxai",
+  "version": "0.0.1",
+  "description": "Command-line tool from PARADOXICA Ltd: paxai",
+  "homepage": "https://paradoxica.co.uk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PARADOXICALtd/homebrew-tap.git",
+    "directory": "tools/paxai/npm"
+  },
+  "author": "PARADOXICA Ltd",
+  "license": "SEE LICENSE IN LICENSE",
+  "bin": {
+    "paxai": "cli.js"
+  },
+  "files": [
+    "cli.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

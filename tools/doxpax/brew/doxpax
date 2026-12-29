@@ -1,0 +1,2 @@
+#!/bin/sh
+printf '%s\n' 'doxpax 0.0.1' 'PARADOXICA Ltd' 'https://paradoxica.co.uk'

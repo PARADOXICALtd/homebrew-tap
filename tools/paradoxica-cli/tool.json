@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "paradoxica-cli",
+  "npm": "paradoxica-cli",
+  "cargo": "paradoxica-cli",
+  "pypi": "paradoxica-cli",
+  "gem": "paradoxica-cli"
+}
