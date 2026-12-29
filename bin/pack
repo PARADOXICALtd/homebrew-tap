@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Build GitHub downloads from committed tool sources. Never uploads or publishes."""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def run(*cmd, cwd=ROOT):
+    result = subprocess.run(cmd, cwd=cwd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        raise SystemExit(f"{cmd[0]} failed in {cwd}\n{result.stdout}")
+    return result.stdout.strip()
+
+
+def pack(path):
+    tool = path.parent
+    name = tool.name
+    t = json.loads(path.read_text())
+    v = t["version"]
+    npm = json.loads((tool / "npm/package.json").read_text())
+    if (npm["name"], npm["version"], list(npm["bin"])) != (t["npm"], v, [t["command"]]):
+        raise SystemExit(f"{name} has inconsistent npm metadata")
+    for m in ("cargo/Cargo.toml", "python/pyproject.toml", "ruby/" + t["gem"] + ".gemspec"):
+        if f'version = "{v}"' not in (tool / m).read_text():
+            raise SystemExit(f"Check the version in {name}/{m}")
+
+    out = tool / "out"
+    out.mkdir()
+    run("npm", "pack", "--ignore-scripts", "--pack-destination", out, cwd=tool / "npm")
+    next(out.glob("*.tgz")).rename(out / f"{name}-{v}.tgz")
+    run(sys.executable, "-m", "build", "--wheel", "--no-isolation", "-o", out, cwd=tool / "python")
+    run("gem", "build", t["gem"] + ".gemspec", "--output", out / f"{t['gem']}-{v}.gem",
+        cwd=tool / "ruby")
+    wheel = next(out.glob("*.whl"))
+    if not wheel.name.startswith(t["pypi"].replace("-", "_") + "-" + v + "-"):
+        raise SystemExit(f"Unexpected wheel for {name}")
+    return sorted(out.iterdir())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="Tool names. Defaults to all tools.")
+    parser.add_argument("--out", type=Path, required=True, help="New output directory")
+    args = parser.parse_args()
+    out = args.out.resolve()
+    if out.exists():
+        parser.error("Choose a new directory to avoid mixing releases.")
+    rev = run("git", "rev-parse", "HEAD")
+    if run("git", "status", "--porcelain", "--", "tools"):
+        parser.error("Commit tool changes first. Packages are built from HEAD.")
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        run("git", "archive", "--format=tar", "-o", root / "sources.tar", rev, "tools")
+        run("tar", "-xf", "sources.tar", cwd=root)
+        paths = {p.parent.name: p for p in sorted(root.glob("tools/*/tool.json"))}
+        names = list(dict.fromkeys(args.names or paths))
+        if not names or set(names) - paths.keys():
+            parser.error("Unknown or missing tool.")
+        os.environ["SOURCE_DATE_EPOCH"] = run("git", "show", "-s", "--format=%ct", rev)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as workers:
+            files = [file for group in workers.map(pack, [paths[n] for n in names]) for file in group]
+        if len({f.name for f in files}) != 3 * len(names):
+            raise SystemExit("Expected three distinct files per tool.")
+        out.mkdir(parents=True)
+        with (out / "SHA256SUMS").open("w") as hashes:
+            for path in files:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                print(f"{digest}  {path.name}", file=hashes)
+                shutil.copyfile(path, out / path.name)
+    print(f"Built {len(files)} files from {rev} in {out}")
+
+
+if __name__ == "__main__":
+    main()

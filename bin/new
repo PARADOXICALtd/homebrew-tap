@@ -2,11 +2,15 @@
 """Starts a tool at 0.0.1 in every language. Never overwrites a tool that exists.
 Usage: bin/new NAME [--taken] [--command CMD]
 --taken: the plain name belongs to someone else, so publish under the company's name."""
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, REPO = "https://paradoxica.co.uk", "https://github.com/PARADOXICALtd/homebrew-tap"
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("--taken", action="store_true"); a.add_argument("--command")
 a = a.parse_args(); name, cmd, v = a.name, a.command or a.name, "0.0.1"
+if not all(re.fullmatch(r"[a-z][a-z0-9]*(-[a-z0-9]+)*", x) for x in (name, cmd)):
+    sys.exit("Use lowercase letters, numbers and hyphens, starting with a letter.")
+entry = os.path.join(ROOT, "cmd", "brew-" + name)
+if os.path.lexists(entry): sys.exit(f"brew {name} already exists")
 base = os.path.join(ROOT, "tools", name)
 if os.path.exists(base): sys.exit(f"{name} already exists")
 npm = f"@paradoxicaltd/{name}" if a.taken else name
@@ -32,4 +36,6 @@ write(f"python/{mod}/__init__.py", f'from importlib.metadata import version\n\n\
 write(f"ruby/{pkg}.gemspec", f'Gem::Specification.new do |s|\n  s.name = "{pkg}"\n  s.version = "{v}"\n  s.summary = "{desc}"\n  s.authors = ["PARADOXICA Ltd"]\n  s.homepage = "{SITE}"\n  s.license = "Nonstandard"\n  s.required_ruby_version = ">= 3.0"\n  s.metadata = {{ "source_code_uri" => "{REPO}" }}\n  s.files = ["exe/{cmd}", "README.md", "LICENSE"]\n  s.bindir = "exe"\n  s.executables = ["{cmd}"]\nend\n')
 write(f"ruby/exe/{cmd}", f'#!/usr/bin/env ruby\nputs "{name} {v}", "PARADOXICA Ltd", "{SITE}"\n', 0o755)
 write(f"brew/{cmd}", f"#!/bin/sh\nprintf '%s\\n' '{name} {v}' 'PARADOXICA Ltd' '{SITE}'\n", 0o755)
+os.makedirs(os.path.dirname(entry), exist_ok=True)
+os.symlink(f"../tools/{name}/brew/{cmd}", entry)
 print("made", name)
