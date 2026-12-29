@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "paradoxica-cli"
 version = "0.0.1"
-description = "Command-line tool from PARADOXICA Ltd: paradoxica-cli"
+description = "Find the Homebrew install command for a PARADOXICA Ltd. tool"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "LicenseRef-Proprietary"
@@ -21,3 +21,6 @@ paradoxica-cli = "paradoxica_cli:main"
 
 [tool.setuptools]
 packages = ["paradoxica_cli"]
+
+[tool.setuptools.package-data]
+paradoxica_cli = ["tools.txt"]

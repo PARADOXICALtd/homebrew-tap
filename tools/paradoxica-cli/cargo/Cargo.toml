@@ -2,7 +2,7 @@
 name = "paradoxica-cli"
 version = "0.0.1"
 edition = "2021"
-description = "Command-line tool from PARADOXICA Ltd: paradoxica-cli"
+description = "Find the Homebrew install command for a PARADOXICA Ltd. tool"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"
 readme = "README.md"

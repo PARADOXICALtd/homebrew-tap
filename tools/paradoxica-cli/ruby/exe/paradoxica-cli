@@ -1,2 +1,16 @@
 #!/usr/bin/env ruby
-puts "paradoxica-cli 0.0.1", "PARADOXICA Ltd", "https://paradoxica.co.uk"
+if ARGV.size > 1
+  warn "Usage: paradoxica-cli [tool]"
+  exit 2
+end
+puts "paradoxica-cli 0.0.1"
+name = ARGV.first.to_s
+exit if %w[-V --version].include?(name)
+if %w[-h --help].include?(name)
+  puts "Usage: paradoxica-cli [tool]"
+  exit
+end
+lines = File.readlines(File.expand_path("../tools.txt", __dir__))
+rows = lines.select { |row| name.empty? || row.split.first(2).include?(name) }
+exit 2 if rows.empty?
+puts rows

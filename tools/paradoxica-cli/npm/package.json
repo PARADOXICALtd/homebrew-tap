@@ -1,7 +1,7 @@
 {
   "name": "paradoxica-cli",
   "version": "0.0.1",
-  "description": "Command-line tool from PARADOXICA Ltd: paradoxica-cli",
+  "description": "Find the Homebrew install command for a PARADOXICA Ltd. tool",
   "homepage": "https://paradoxica.co.uk",
   "repository": {
     "type": "git",
@@ -14,7 +14,8 @@
     "paradoxica-cli": "cli.js"
   },
   "files": [
-    "cli.js"
+    "cli.js",
+    "tools.txt"
   ],
   "publishConfig": {
     "access": "public",

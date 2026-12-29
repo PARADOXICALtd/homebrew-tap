@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Refresh the offline directory bundled with paradoxica-cli before a new version."""
+import json
+from pathlib import Path
+
+tools = Path(__file__).resolve().parent.parent / "tools"
+here = tools / "paradoxica-cli"
+rows = []
+for src in sorted(tools.glob("*/tool.json")):
+    t = json.loads(src.read_text())
+    rows.append(f"{src.parent.name:<18} {t['command']:<18} brew install paradoxicaltd/tap/{src.parent.name}")
+table = "\n".join(rows) + "\n"
+for path in ("cargo/tools.txt", "npm/tools.txt", "python/paradoxica_cli/tools.txt", "ruby/tools.txt"):
+    (here / path).write_text(table)
+
+# Homebrew installs one portable executable. Embed the same directory in the script.
+script = here / "brew/paradoxica-cli"
+before, sep, rest = script.read_text().partition("<<'TOOLS'\n")
+if not sep or "\nTOOLS\n" not in rest:
+    raise SystemExit("Missing TOOLS block in the Homebrew script")
+script.write_text(before + sep + table + "TOOLS\n" + rest.split("\nTOOLS\n", 1)[1])
