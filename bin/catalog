@@ -27,3 +27,9 @@ for src in sorted(tools.glob("*/tool.json")):
     packages.append(" ".join([src.parent.name] + [t[k] for k in ("command", "npm", "cargo", "pypi", "gem")]))
 for folder in ("cargo", "npm"):
     (tools / "paradoxica" / folder / "packages.txt").write_text("\n".join(packages) + "\n")
+
+script = tools.parent / "shell/paradoxica"
+before, sep, rest = script.read_text().partition("<<'PACKAGES'\n")
+if not sep or "\nPACKAGES\n" not in rest:
+    raise SystemExit("Missing PACKAGES block in the standalone script")
+script.write_text(before + sep + "\n".join(packages) + "\nPACKAGES\n" + rest.split("\nPACKAGES\n", 1)[1])

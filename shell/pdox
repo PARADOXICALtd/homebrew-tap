@@ -1,0 +1,23 @@
+#!/bin/sh
+# PARADOXICA Ltd.
+[ "$#" -le 1 ] || { echo 'Usage: pdox [--lines]' >&2; exit 2; }
+case "${1-}" in
+    --version|-V) echo 'pdox 0.0.1'; exit 0 ;;
+    --help|-h) printf '%s\n' 'Usage: pdox [--lines]' 'Print PATH once per directory, preserving the first occurrence.'; exit 0 ;;
+    --lines) sep='
+' ;;
+    '') sep=: ;;
+    *) echo 'Usage: pdox [--lines]' >&2; exit 2 ;;
+esac
+set -f
+IFS=:
+seen=:
+join=
+for dir in $PATH; do
+    [ -n "$dir" ] || continue
+    case "$seen" in *":$dir:"*) continue ;; esac
+    printf '%s%s' "$join" "$dir"
+    join=$sep
+    seen="$seen$dir:"
+done
+printf '\n'

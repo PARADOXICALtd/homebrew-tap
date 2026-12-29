@@ -1,0 +1,30 @@
+#!/bin/sh
+# PARADOXICA Ltd.
+if [ "$#" -eq 0 ] || [ "$1" = --help ] || [ "$1" = -h ]; then
+    printf '%s\n' 'paxdox 0.0.1' 'Usage: paxdox COMMAND ...' 'List executable paths in search order and flag collisions.'
+    exit 0
+fi
+case "$1" in --version|-V) echo 'paxdox 0.0.1'; exit 0 ;; esac
+set -f
+status=0
+for name do
+    case "$name" in ''|.|..|*/*|*:*|*\\*) echo 'Expected a command name without a path.' >&2; exit 2 ;; esac
+    seen=:
+    label=first
+    IFS=:
+    for dir in $PATH; do
+        [ -n "$dir" ] || continue
+        case "$seen" in *":$dir:"*) continue ;; esac
+        seen="$seen$dir:"
+        file="$dir/$name"
+        if [ -f "$file" ] && [ -x "$file" ]; then
+            printf '%s  %s  %s\n' "$name" "$label" "$file"
+            label=also
+        fi
+    done
+    if [ "$label" = first ]; then
+        printf '%s  missing\n' "$name"
+        status=1
+    fi
+done
+exit "$status"

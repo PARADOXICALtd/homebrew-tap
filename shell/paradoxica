@@ -1,0 +1,39 @@
+#!/bin/sh
+# PARADOXICA Ltd.
+[ "$#" -le 1 ] || { echo 'Usage: paradoxica [tool]' >&2; exit 2; }
+echo 'paradoxica 0.0.1'
+case "${1-}" in
+    --version|-V) exit 0 ;;
+    --help|-h) printf '%s\n' 'Usage: paradoxica [tool]' 'Find a tool by command or package ID. Nothing is installed.'; exit 0 ;;
+esac
+while read -r name cmd npm cargo py gem; do
+    if [ -z "${1-}" ]; then printf '%-18s %s\n' "$name" "$cmd"; continue; fi
+    case "$1" in "$name"|"$cmd"|"$npm"|"$cargo"|"$py"|"$gem")
+        printf '%s\n' "Run        $cmd" "Homebrew   brew install paradoxicaltd/tap/$name" \
+            'Package IDs (publication varies)' "npm/Bun    $npm" "Cargo      $cargo" "PyPI       $py" "RubyGems   $gem" \
+            "https://github.com/PARADOXICALtd/homebrew-tap/tree/main/tools/$name"
+        exit 0 ;;
+    esac
+done <<'PACKAGES'
+binaria binaria binaria binaria binaria binaria
+dox dox @paradoxicaltd/dox paradoxica-dox paradoxica-dox paradoxica-dox
+dox5 dox5 dox5 dox5 dox5 dox5
+doxai doxai doxai doxai doxai doxai
+doxpax doxpax doxpax doxpax doxpax doxpax
+p555 p555 p555 p555 p555 p555
+p555dox p555dox p555dox p555dox p555dox p555dox
+p5dox p5dox p5dox p5dox p5dox p5dox
+para para @paradoxicaltd/para paradoxica-para paradoxica-para paradoxica-para
+paraai paraai paraai paraai paraai paraai
+paradox paradox @paradoxicaltd/paradox paradoxica-paradox paradoxica-paradox paradoxica-paradox
+paradoxai paradoxai paradoxai paradoxai paradoxai paradoxai
+paradoxica paradoxica paradoxica paradoxica paradoxica paradoxica
+paradoxica-cli paradoxica-cli paradoxica-cli paradoxica-cli paradoxica-cli paradoxica-cli
+paradoxicai paradoxicai paradoxicai paradoxicai paradoxicai paradoxicai
+pax pax-binaria @paradoxicaltd/pax paradoxica-pax paradoxica-pax paradoxica-pax
+paxai paxai paxai paxai paxai paxai
+paxbinaria paxbinaria paxbinaria paxbinaria paxbinaria paxbinaria
+paxdox paxdox paxdox paxdox paxdox paxdox
+pdox pdox pdox pdox pdox pdox
+PACKAGES
+if [ -n "${1-}" ]; then echo 'Unknown tool. Run paradoxica to list the directory.' >&2; exit 2; fi

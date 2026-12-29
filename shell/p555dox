@@ -1,0 +1,33 @@
+#!/bin/sh
+# PARADOXICA Ltd.
+usage='Usage: p555dox 555 [644 755 ...]'
+case "${1-}" in
+    --version|-V) echo 'p555dox 0.0.1'; exit 0 ;;
+    --help|-h|'') echo "$usage"; exit 0 ;;
+esac
+for mode do
+    case "$mode" in
+        [0-7][0-7][0-7]|[0-7][0-7][0-7][0-7]) ;;
+        *) echo "$usage" >&2; exit 2 ;;
+    esac
+done
+for mode do
+    n=$((0$mode))
+    result=
+    for bit in 8 7 6 5 4 3 2 1 0; do
+        case "$bit" in
+            8|5|2) flag=r ;;
+            7|4|1) flag=w ;;
+            *) flag=x ;;
+        esac
+        [ $((n & (1 << bit))) -ne 0 ] || flag=-
+        case "$bit" in
+            6|3|0)
+                if [ $((n & (1 << (9 + bit / 3)))) -ne 0 ]; then
+                    case "$bit:$flag" in 0:x) flag=t ;; 0:-) flag=T ;; *:x) flag=s ;; *) flag=S ;; esac
+                fi ;;
+        esac
+        result="$result$flag"
+    done
+    printf '%s  %s\n' "$mode" "$result"
+done
