@@ -2,6 +2,8 @@
 
 Early releases from [PARADOXICA Ltd](https://paradoxica.co.uk). Each prints its version and where to find us.
 
+`dox` in one line, on Mac or Linux: `curl -fsSL https://paradoxica.co.uk/dox/install | sh`
+
 Homebrew: `brew install paradoxicaltd/tap/NAME`
 
 | Name | Command | npm and bun | crates.io, PyPI, RubyGems |

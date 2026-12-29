@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Writes a tool's one-line installer into the website's folder.
+Usage: bin/web NAME PATH-TO-SITE      (PATH-TO-SITE is .../paradoxica-hub/sites/paradoxica.uk)
+Then ship the site. People install with: curl -fsSL https://paradoxica.co.uk/NAME/install | sh"""
+import hashlib, json, os, sys
+if len(sys.argv) != 3 or not os.path.isdir(sys.argv[2]): sys.exit(__doc__)
+name, site = sys.argv[1:]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+t = json.load(open(f"{ROOT}/tools/{name}/tool.json")); v, cmd = t["version"], t["command"]
+code = open(f"{ROOT}/tools/{name}/brew/{cmd}", "rb").read()
+old = f"{site}/{name}/{v}/{cmd}"
+if os.path.exists(old) and open(old, "rb").read() != code: sys.exit(f"{name} {v} is already on the site with different code: bin/bump it first")
+os.makedirs(f"{site}/{name}/{v}", exist_ok=True)
+open(old, "wb").write(code)
+script = open(f"{ROOT}/bin/install.template").read()
+for k, x in {"@NAME@": name, "@CMD@": cmd, "@VERSION@": v, "@SHA@": hashlib.sha256(code).hexdigest()}.items(): script = script.replace(k, x)
+open(f"{site}/{name}/install", "w").write(script)
+print(f"wrote {name}/install and {name}/{v}/{cmd}")
