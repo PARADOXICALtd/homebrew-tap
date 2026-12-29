@@ -1,7 +1,7 @@
 {
   "name": "pdox",
   "version": "0.0.1",
-  "description": "Command-line tool from PARADOXICA Ltd: pdox",
+  "description": "Remove duplicate directories from PATH while keeping search order",
   "homepage": "https://paradoxica.co.uk",
   "repository": {
     "type": "git",

@@ -1,7 +1,7 @@
 {
   "name": "p555dox",
   "version": "0.0.1",
-  "description": "Command-line tool from PARADOXICA Ltd: p555dox",
+  "description": "Translate octal Unix permission modes into symbolic permissions",
   "homepage": "https://paradoxica.co.uk",
   "repository": {
     "type": "git",
