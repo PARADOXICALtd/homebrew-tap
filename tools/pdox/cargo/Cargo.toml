@@ -2,6 +2,7 @@
 name = "pdox"
 version = "0.0.1"
 edition = "2021"
+default-run = "pdox"
 description = "Command-line tool from PARADOXICA Ltd: pdox"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"

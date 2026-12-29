@@ -29,7 +29,8 @@ write("npm/package.json", json.dumps({"name": npm, "version": v, "description": 
     "author": "PARADOXICA Ltd", "license": "SEE LICENSE IN LICENSE", "bin": {cmd: "cli.js"}, "files": ["cli.js"],
     "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"}}, indent=2) + "\n")
 write("npm/cli.js", f'#!/usr/bin/env node\nconst {{ version }} = require("./package.json");\nconsole.log(`{name} ${{version}}\\nPARADOXICA Ltd\\n{SITE}`);\n', 0o755)
-write("cargo/Cargo.toml", f'[package]\nname = "{pkg}"\nversion = "{v}"\nedition = "2021"\ndescription = "{desc}"\nhomepage = "{SITE}"\nrepository = "{REPO}"\nreadme = "README.md"\nlicense-file = "LICENSE"\n\n[[bin]]\nname = "{cmd}"\npath = "src/main.rs"\n\n[workspace]\n')
+write("cargo/Cargo.toml", f'[package]\nname = "{pkg}"\nversion = "{v}"\nedition = "2021"\ndefault-run = "{cmd}"\ndescription = "{desc}"\nhomepage = "{SITE}"\nrepository = "{REPO}"\nreadme = "README.md"\nlicense-file = "LICENSE"\n\n[[bin]]\nname = "{cmd}"\npath = "src/main.rs"\n\n[workspace]\n')
+write(f"cargo/src/bin/cargo-{name}.rs", 'include!("../main.rs");\n')
 write("cargo/src/main.rs", f'fn main() {{\n    println!("{name} {{}}", env!("CARGO_PKG_VERSION"));\n    println!("PARADOXICA Ltd");\n    println!("{SITE}");\n}}\n')
 write("python/pyproject.toml", f'[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "{pkg}"\nversion = "{v}"\ndescription = "{desc}"\nreadme = "README.md"\nrequires-python = ">=3.9"\nlicense = "LicenseRef-Proprietary"\nlicense-files = ["LICENSE"]\nauthors = [{{ name = "PARADOXICA Ltd" }}]\n\n[project.urls]\nHomepage = "{SITE}"\nRepository = "{REPO}"\n\n[project.scripts]\n{cmd} = "{mod}:main"\n\n[tool.setuptools]\npackages = ["{mod}"]\n')
 write(f"python/{mod}/__init__.py", f'from importlib.metadata import version\n\n\ndef main():\n    print("{name}", version("{pkg}"))\n    print("PARADOXICA Ltd")\n    print("{SITE}")\n')

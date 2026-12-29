@@ -2,6 +2,7 @@
 name = "paradoxica-pax"
 version = "0.0.1"
 edition = "2021"
+default-run = "pax-binaria"
 description = "Command-line tool from PARADOXICA Ltd: pax"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"

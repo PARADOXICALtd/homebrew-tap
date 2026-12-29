@@ -2,6 +2,7 @@
 name = "dox5"
 version = "0.0.1"
 edition = "2021"
+default-run = "dox5"
 description = "Command-line tool from PARADOXICA Ltd: dox5"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"

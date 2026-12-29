@@ -2,6 +2,7 @@
 name = "paradoxica-paradox"
 version = "0.0.1"
 edition = "2021"
+default-run = "paradox"
 description = "Command-line tool from PARADOXICA Ltd: paradox"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"

@@ -2,6 +2,7 @@
 name = "p555dox"
 version = "0.0.1"
 edition = "2021"
+default-run = "p555dox"
 description = "Command-line tool from PARADOXICA Ltd: p555dox"
 homepage = "https://paradoxica.co.uk"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"

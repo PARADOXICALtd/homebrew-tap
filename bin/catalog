@@ -19,3 +19,11 @@ before, sep, rest = script.read_text().partition("<<'TOOLS'\n")
 if not sep or "\nTOOLS\n" not in rest:
     raise SystemExit("Missing TOOLS block in the Homebrew script")
 script.write_text(before + sep + table + "TOOLS\n" + rest.split("\nTOOLS\n", 1)[1])
+
+# The package directory also records package IDs, including scoped alternatives.
+packages = []
+for src in sorted(tools.glob("*/tool.json")):
+    t = json.loads(src.read_text())
+    packages.append(" ".join([src.parent.name] + [t[k] for k in ("command", "npm", "cargo", "pypi", "gem")]))
+for folder in ("cargo", "npm"):
+    (tools / "paradoxica" / folder / "packages.txt").write_text("\n".join(packages) + "\n")

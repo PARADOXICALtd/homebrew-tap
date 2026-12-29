@@ -1,7 +1,7 @@
 {
   "name": "paradoxica",
   "version": "0.0.1",
-  "description": "Command-line tool from PARADOXICA Ltd: paradoxica",
+  "description": "Look up PARADOXICA Ltd. commands, package IDs and installation paths offline",
   "homepage": "https://paradoxica.co.uk",
   "repository": {
     "type": "git",
@@ -14,7 +14,8 @@
     "paradoxica": "cli.js"
   },
   "files": [
-    "cli.js"
+    "cli.js",
+    "packages.txt"
   ],
   "publishConfig": {
     "access": "public",
