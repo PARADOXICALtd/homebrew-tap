@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "para",
+  "npm": "@paradoxicaltd/para",
+  "cargo": "paradoxica-para",
+  "pypi": "paradoxica-para",
+  "gem": "paradoxica-para"
+}

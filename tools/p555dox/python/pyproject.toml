@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "p555dox"
+version = "0.0.1"
+description = "Command-line tool from PARADOXICA Ltd: p555dox"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+authors = [{ name = "PARADOXICA Ltd" }]
+
+[project.urls]
+Homepage = "https://paradoxica.co.uk"
+Repository = "https://github.com/PARADOXICALtd/homebrew-tap"
+
+[project.scripts]
+p555dox = "p555dox:main"
+
+[tool.setuptools]
+packages = ["p555dox"]

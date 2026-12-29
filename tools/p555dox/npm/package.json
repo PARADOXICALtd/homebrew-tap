@@ -1,0 +1,23 @@
+{
+  "name": "p555dox",
+  "version": "0.0.1",
+  "description": "Command-line tool from PARADOXICA Ltd: p555dox",
+  "homepage": "https://paradoxica.co.uk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PARADOXICALtd/homebrew-tap.git",
+    "directory": "tools/p555dox/npm"
+  },
+  "author": "PARADOXICA Ltd",
+  "license": "SEE LICENSE IN LICENSE",
+  "bin": {
+    "p555dox": "cli.js"
+  },
+  "files": [
+    "cli.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

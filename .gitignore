@@ -1,6 +1,12 @@
 target/
+dist/
+.venv/
 *.nosync
 node_modules/
 .env
 .DS_Store
 *.tgz
+*.gem
+*.egg-info/
+build/
+__pycache__/

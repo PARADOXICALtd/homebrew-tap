@@ -1,0 +1,2 @@
+#!/usr/bin/env ruby
+puts "paradoxica 0.0.1", "PARADOXICA Ltd", "https://paradoxica.co.uk"

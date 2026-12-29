@@ -1,0 +1,15 @@
+[package]
+name = "p5dox"
+version = "0.0.1"
+edition = "2021"
+description = "Command-line tool from PARADOXICA Ltd: p5dox"
+homepage = "https://paradoxica.co.uk"
+repository = "https://github.com/PARADOXICALtd/homebrew-tap"
+readme = "README.md"
+license-file = "LICENSE"
+
+[[bin]]
+name = "p5dox"
+path = "src/main.rs"
+
+[workspace]

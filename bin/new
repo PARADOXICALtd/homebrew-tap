@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Starts a tool at 0.0.1 in every language. Never overwrites a tool that exists.
+Usage: bin/new NAME [--taken] [--command CMD]
+--taken: the plain name belongs to someone else, so publish under the company's name."""
+import argparse, json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE, REPO = "https://paradoxica.co.uk", "https://github.com/PARADOXICALtd/homebrew-tap"
+a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("--taken", action="store_true"); a.add_argument("--command")
+a = a.parse_args(); name, cmd, v = a.name, a.command or a.name, "0.0.1"
+base = os.path.join(ROOT, "tools", name)
+if os.path.exists(base): sys.exit(f"{name} already exists")
+npm = f"@paradoxicaltd/{name}" if a.taken else name
+pkg = f"paradoxica-{name}" if a.taken else name
+mod = pkg.replace("-", "_")
+desc = f"Command-line tool from PARADOXICA Ltd: {name}"
+lic = open(os.path.join(ROOT, "LICENSE")).read()
+readme = f"# {name}\n\nAn early release from [PARADOXICA Ltd]({SITE}). `{cmd}` prints its version and where to find us.\n"
+def write(path, text, mode=0o644):
+    p = os.path.join(base, path); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(text); os.chmod(p, mode)
+write("tool.json", json.dumps({"version": v, "command": cmd, "npm": npm, "cargo": pkg, "pypi": pkg, "gem": pkg}, indent=2) + "\n")
+for d in ("npm", "cargo", "python", "ruby"): write(f"{d}/README.md", readme); write(f"{d}/LICENSE", lic)
+write("npm/package.json", json.dumps({"name": npm, "version": v, "description": desc, "homepage": SITE,
+    "repository": {"type": "git", "url": f"git+{REPO}.git", "directory": f"tools/{name}/npm"},
+    "author": "PARADOXICA Ltd", "license": "SEE LICENSE IN LICENSE", "bin": {cmd: "cli.js"}, "files": ["cli.js"],
+    "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"}}, indent=2) + "\n")
+write("npm/cli.js", f'#!/usr/bin/env node\nconst {{ version }} = require("./package.json");\nconsole.log(`{name} ${{version}}\\nPARADOXICA Ltd\\n{SITE}`);\n', 0o755)
+write("cargo/Cargo.toml", f'[package]\nname = "{pkg}"\nversion = "{v}"\nedition = "2021"\ndescription = "{desc}"\nhomepage = "{SITE}"\nrepository = "{REPO}"\nreadme = "README.md"\nlicense-file = "LICENSE"\n\n[[bin]]\nname = "{cmd}"\npath = "src/main.rs"\n\n[workspace]\n')
+write("cargo/src/main.rs", f'fn main() {{\n    println!("{name} {{}}", env!("CARGO_PKG_VERSION"));\n    println!("PARADOXICA Ltd");\n    println!("{SITE}");\n}}\n')
+write("python/pyproject.toml", f'[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "{pkg}"\nversion = "{v}"\ndescription = "{desc}"\nreadme = "README.md"\nrequires-python = ">=3.9"\nlicense = "LicenseRef-Proprietary"\nlicense-files = ["LICENSE"]\nauthors = [{{ name = "PARADOXICA Ltd" }}]\n\n[project.urls]\nHomepage = "{SITE}"\nRepository = "{REPO}"\n\n[project.scripts]\n{cmd} = "{mod}:main"\n\n[tool.setuptools]\npackages = ["{mod}"]\n')
+write(f"python/{mod}/__init__.py", f'from importlib.metadata import version\n\n\ndef main():\n    print("{name}", version("{pkg}"))\n    print("PARADOXICA Ltd")\n    print("{SITE}")\n')
+write(f"ruby/{pkg}.gemspec", f'Gem::Specification.new do |s|\n  s.name = "{pkg}"\n  s.version = "{v}"\n  s.summary = "{desc}"\n  s.authors = ["PARADOXICA Ltd"]\n  s.homepage = "{SITE}"\n  s.license = "Nonstandard"\n  s.required_ruby_version = ">= 3.0"\n  s.metadata = {{ "source_code_uri" => "{REPO}" }}\n  s.files = ["exe/{cmd}", "README.md", "LICENSE"]\n  s.bindir = "exe"\n  s.executables = ["{cmd}"]\nend\n')
+write(f"ruby/exe/{cmd}", f'#!/usr/bin/env ruby\nputs "{name} {v}", "PARADOXICA Ltd", "{SITE}"\n', 0o755)
+write(f"brew/{cmd}", f"#!/bin/sh\nprintf '%s\\n' '{name} {v}' 'PARADOXICA Ltd' '{SITE}'\n", 0o755)
+print("made", name)

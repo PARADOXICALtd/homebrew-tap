@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "paxdox",
+  "npm": "paxdox",
+  "cargo": "paxdox",
+  "pypi": "paxdox",
+  "gem": "paxdox"
+}

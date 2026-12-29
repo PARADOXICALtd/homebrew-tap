@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Publishes tools. Skips any version that is already up, so it is safe to run again.
+Usage: bin/ship PLACE [NAME ...]     PLACE: brew npm cargo pypi gem     no names = every tool
+bun installs from npm, so npm covers both."""
+import hashlib, io, json, os, re, subprocess, sys, tarfile, gzip, time, urllib.error, urllib.request
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO, SITE = "PARADOXICALtd/homebrew-tap", "https://paradoxica.co.uk"
+DOWN = f"https://github.com/{REPO}/releases/download/downloads"
+URLS = {"npm": "https://registry.npmjs.org/{n}/{v}", "cargo": "https://crates.io/api/v1/crates/{n}/{v}",
+        "pypi": "https://pypi.org/pypi/{n}/{v}/json", "gem": "https://rubygems.org/api/v2/rubygems/{n}/versions/{v}.json"}
+
+def run(*cmd, cwd=ROOT): return subprocess.run(cmd, cwd=cwd).returncode == 0
+def is_up(url):
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "paradoxica-ship/1.0"}), timeout=30); return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return False
+        raise
+def tar(entries):
+    """The same bytes every time, so the checksum never moves."""
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        for path, data, mode in entries:
+            i = tarfile.TarInfo(path); i.size, i.mode, i.mtime = len(data), mode, 1767225600
+            t.addfile(i, io.BytesIO(data))
+    return gzip.compress(raw.getvalue(), mtime=0)
+
+def formula(name, t, src_sha, bottle_sha=None):
+    v, cmd = t["version"], t["command"]
+    cls = "".join(p[:1].upper() + p[1:] for p in re.split(r"[-_]", name))
+    bottle = f'\n  bottle do\n    root_url "{DOWN}"\n    sha256 cellar: :any_skip_relocation, all: "{bottle_sha}"\n  end\n' if bottle_sha else ""
+    return f'''class {cls} < Formula
+  desc "Command-line tool from PARADOXICA Ltd"
+  homepage "{SITE}"
+  url "{DOWN}/{name}-{v}.tar.gz"
+  sha256 "{src_sha}"
+  license :cannot_represent
+{bottle}
+  def install
+    bin.install "{cmd}"
+  end
+
+  test do
+    assert_match "{name} #{{version}}", shell_output("#{{bin}}/{cmd}")
+  end
+end
+'''
+def brew(names):
+    out = os.path.join(ROOT, "dist"); os.makedirs(out, exist_ok=True); os.makedirs(f"{ROOT}/Formula", exist_ok=True)
+    have = json.loads(subprocess.run(["gh", "release", "view", "downloads", "-R", REPO, "--json", "assets"], capture_output=True, text=True).stdout or '{"assets":[]}')
+    have, files = {a["name"] for a in have["assets"]}, []
+    for name, t in names:
+        v, cmd = t["version"], t["command"]
+        if f"{name}-{v}.all.bottle.tar.gz" in have: print("already up:", name, v); continue
+        code = open(f"{ROOT}/tools/{name}/brew/{cmd}", "rb").read()
+        src = tar([(f"{name}-{v}/{cmd}", code, 0o755)]); s = hashlib.sha256(src).hexdigest()
+        bottle = tar([(f"{name}/{v}/.brew/{name}.rb", formula(name, t, s).encode(), 0o644), (f"{name}/{v}/bin/{cmd}", code, 0o755)])
+        for fn, data in ((f"{name}-{v}.tar.gz", src), (f"{name}-{v}.all.bottle.tar.gz", bottle)):
+            open(f"{out}/{fn}", "wb").write(data); files.append(f"{out}/{fn}")
+        open(f"{ROOT}/Formula/{name}.rb", "w").write(formula(name, t, s, hashlib.sha256(bottle).hexdigest()))
+    if not files: return True
+    if not have and subprocess.run(["gh", "release", "view", "downloads", "-R", REPO], capture_output=True).returncode:
+        if not run("gh", "release", "create", "downloads", "-R", REPO, "--title", "Downloads", "--notes", "The files Homebrew installs."): return False
+    # Files first, then the formulas that point at them.
+    return (run("gh", "release", "upload", "downloads", "-R", REPO, *files) and run("git", "add", "-A", "Formula")
+            and run("git", "commit", "-qm", "Update Homebrew formulas") and run("git", "push", "-q"))
+
+def python_tools():
+    py = f"{ROOT}/.venv/bin/python"
+    if not os.path.exists(py): run(sys.executable, "-m", "venv", ".venv"); run(py, "-m", "pip", "install", "-q", "build", "twine")
+    return py
+def publish(place, name, t):
+    d = f"{ROOT}/tools/{name}"
+    if place == "npm": return run("npm", "publish", "--access", "public", cwd=f"{d}/npm")
+    if place == "gem":
+        g = f"{t['gem']}-{t['version']}.gem"
+        return run("gem", "build", "-q", f"{t['gem']}.gemspec", cwd=f"{d}/ruby") and run("gem", "push", g, cwd=f"{d}/ruby")
+    if place == "pypi":
+        py, o = python_tools(), f"{ROOT}/dist/py/{t['pypi']}-{t['version']}"
+        if not run(py, "-m", "build", "-o", o, cwd=f"{d}/python"): return False
+        return run(py, "-m", "twine", "upload", *[f"{o}/{f}" for f in os.listdir(o)])
+    for _ in range(12):  # crates.io lets a new account start only a few names at once, then one every so often
+        p = subprocess.run(["cargo", "publish"], cwd=f"{d}/cargo", capture_output=True, text=True); print(p.stderr[-500:])
+        if p.returncode == 0 or "429" not in p.stderr: return p.returncode == 0
+        print("crates.io asks for a pause; trying again in 10 minutes. Leave this open."); time.sleep(605)
+    return False
+
+if len(sys.argv) < 2 or sys.argv[1] not in ("brew", *URLS): sys.exit(__doc__)
+place, want = sys.argv[1], sys.argv[2:] or sorted(os.listdir(f"{ROOT}/tools"))
+names = [(n, json.load(open(f"{ROOT}/tools/{n}/tool.json"))) for n in want]
+if place == "brew": sys.exit(0 if brew(names) else 1)
+bad = []
+for name, t in names:
+    n = t[place]
+    if is_up(URLS[place].format(n=n.replace("/", "%2F"), v=t["version"])): print("already up:", n, t["version"]); continue
+    print("publishing", n, t["version"], "to", place, flush=True)
+    if not publish(place, name, t): bad.append(n)
+if bad: sys.exit("not published: " + ", ".join(bad))

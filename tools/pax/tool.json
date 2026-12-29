@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "pax-binaria",
+  "npm": "@paradoxicaltd/pax",
+  "cargo": "paradoxica-pax",
+  "pypi": "paradoxica-pax",
+  "gem": "paradoxica-pax"
+}

@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "command": "binaria",
+  "npm": "binaria",
+  "cargo": "binaria",
+  "pypi": "binaria",
+  "gem": "binaria"
+}
