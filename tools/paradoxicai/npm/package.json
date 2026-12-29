@@ -1,7 +1,7 @@
 {
   "name": "paradoxicai",
   "version": "0.0.1",
-  "description": "Command-line tool from PARADOXICA Ltd: paradoxicai",
+  "description": "Calculate remaining AI context space offline from token counts",
   "homepage": "https://paradoxica.co.uk",
   "repository": {
     "type": "git",
