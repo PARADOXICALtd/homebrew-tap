@@ -113,15 +113,6 @@ done
 END_SCRIPT
             }
             ;;
-        p55dox)
-            cmd='p55dox'; version='0.0.1'; expected='1c3762d901c62a02d76fd466099e490c6d7c6158cc0af0ce9001fcb8615224ca'
-            payload() {
-                cat <<'END_SCRIPT'
-#!/bin/sh
-printf '%s\n' 'p55dox 0.0.1' 'PARADOXICA Ltd' 'https://paradoxica.co.uk'
-END_SCRIPT
-            }
-            ;;
         p5dox)
             cmd='p5dox'; version='0.0.1'; expected='7ed1d34c033446bb92936af9af338df97a2d986964c9d97569b7292f15f04006'
             payload() {
@@ -168,7 +159,7 @@ END_SCRIPT
             }
             ;;
         paradoxica)
-            cmd='paradoxica'; version='0.0.1'; expected='9b8187f46e321f32d4d444a48d8a17ee1b54319f346302559ccff2ecec618363'
+            cmd='paradoxica'; version='0.0.1'; expected='b87443dda473f67997bb844fed33dc2c2c410c45756f7ccfae6d37ba49234316'
             payload() {
                 cat <<'END_SCRIPT'
 #!/bin/sh
@@ -195,7 +186,6 @@ doxai doxai doxai doxai doxai doxai
 doxpax doxpax doxpax doxpax doxpax doxpax
 p555 p555 p555 p555 p555 p555
 p555dox p555dox p555dox p555dox p555dox p555dox
-p55dox p55dox p55dox p55dox p55dox p55dox
 p5dox p5dox p5dox p5dox p5dox p5dox
 para para @paradoxicaltd/para paradoxica-para paradoxica-para paradoxica-para
 paraai paraai paraai paraai paraai paraai
@@ -215,7 +205,7 @@ END_SCRIPT
             }
             ;;
         paradoxica-cli)
-            cmd='paradoxica-cli'; version='0.0.1'; expected='e1aa523642f5e888b0bb81476960c38175e273b9bd2a3dfaeabda933a36852c2'
+            cmd='paradoxica-cli'; version='0.0.1'; expected='dc7a7943cc07a27b972c04a8c857e269fa8898f25ab253081789d92458569359'
             payload() {
                 cat <<'END_SCRIPT'
 #!/bin/sh
@@ -236,7 +226,6 @@ doxai              doxai              brew install paradoxicaltd/tap/doxai
 doxpax             doxpax             brew install paradoxicaltd/tap/doxpax
 p555               p555               brew install paradoxicaltd/tap/p555
 p555dox            p555dox            brew install paradoxicaltd/tap/p555dox
-p55dox             p55dox             brew install paradoxicaltd/tap/p55dox
 p5dox              p5dox              brew install paradoxicaltd/tap/p5dox
 para               para               brew install paradoxicaltd/tap/para
 paraai             paraai             brew install paradoxicaltd/tap/paraai
