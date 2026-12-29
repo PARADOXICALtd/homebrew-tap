@@ -1,0 +1,13 @@
+[package]
+name = "paradoxica-pax"
+version = "0.0.1"
+edition = "2021"
+description = "Command-line tool from PARADOXICA Ltd: pax"
+homepage = "https://paradoxica.co.uk"
+repository = "https://github.com/PARADOXICALtd/homebrew-tap"
+readme = "README.md"
+license-file = "LICENSE"
+
+[[bin]]
+name = "pax-binaria"
+path = "src/main.rs"

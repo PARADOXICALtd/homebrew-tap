@@ -1,0 +1,13 @@
+[package]
+name = "paradoxica"
+version = "0.0.1"
+edition = "2021"
+description = "Command-line tool from PARADOXICA Ltd: paradoxica"
+homepage = "https://paradoxica.co.uk"
+repository = "https://github.com/PARADOXICALtd/homebrew-tap"
+readme = "README.md"
+license-file = "LICENSE"
+
+[[bin]]
+name = "paradoxica"
+path = "src/main.rs"

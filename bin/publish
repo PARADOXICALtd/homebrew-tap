@@ -1,0 +1,29 @@
+#!/bin/bash
+# Publishes every package that is not up yet. Safe to run again.
+# Usage: bin/publish npm | bin/publish cargo     (sign in first: npm login / cargo login)
+cd "$(dirname "$0")/.." || exit 1
+failed=0
+for dir in npm/*/; do
+  name=$(basename "$dir")
+  case "$1" in
+    npm)
+      pkg=$(node -p "require('./npm/$name/package.json').name" 2>/dev/null)
+      if npm view "$pkg@0.0.1" version >/dev/null 2>&1; then echo "already up: $pkg"; continue; fi
+      (cd "npm/$name" && npm publish --access public) || { echo "FAILED: $pkg"; failed=1; } ;;
+    cargo)
+      crate=$(sed -n 's/^name = "\(.*\)"/\1/p' "crates/$name/Cargo.toml" | head -1)
+      code=$(curl -s -o /dev/null -w '%{http_code}' -A paradoxica-publish "https://crates.io/api/v1/crates/$crate/0.0.1")
+      if [ "$code" = 200 ]; then echo "already up: $crate"; continue; fi
+      # crates.io limits how fast new names can be made: wait and try again when it says so.
+      for try in 1 2 3; do
+        out=$(cd crates && cargo publish -p "$crate" 2>&1); ok=$?
+        echo "$out" | tail -4
+        [ $ok = 0 ] && break
+        echo "$out" | grep -q 429 || break
+        echo "waiting 10 minutes for crates.io, then $crate again"; sleep 610
+      done
+      [ $ok = 0 ] || { echo "FAILED: $crate"; failed=1; } ;;
+    *) echo "usage: bin/publish npm|cargo"; exit 2 ;;
+  esac
+done
+exit $failed

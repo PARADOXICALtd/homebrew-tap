@@ -1,0 +1,6 @@
+target/
+*.nosync
+node_modules/
+.env
+.DS_Store
+*.tgz
