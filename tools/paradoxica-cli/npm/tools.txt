@@ -5,6 +5,7 @@ doxai              doxai              brew install paradoxicaltd/tap/doxai
 doxpax             doxpax             brew install paradoxicaltd/tap/doxpax
 p555               p555               brew install paradoxicaltd/tap/p555
 p555dox            p555dox            brew install paradoxicaltd/tap/p555dox
+p55dox             p55dox             brew install paradoxicaltd/tap/p55dox
 p5dox              p5dox              brew install paradoxicaltd/tap/p5dox
 para               para               brew install paradoxicaltd/tap/para
 paraai             paraai             brew install paradoxicaltd/tap/paraai
