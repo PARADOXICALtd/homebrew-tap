@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Build the standalone install.sh from the same commands that Homebrew runs."""
+import hashlib
+import json
+from pathlib import Path
+import re
+
+root = Path(__file__).resolve().parent.parent
+rows = []
+for manifest in sorted(root.glob("tools/*/tool.json")):
+    t = json.loads(manifest.read_text())
+    name, cmd, version = manifest.parent.name, t["command"], t["version"]
+    if not all(re.fullmatch("[a-z][a-z0-9-]*", field) for field in (name, cmd)):
+        raise SystemExit(f"Unsupported command name in {manifest}")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SystemExit(f"Invalid version in {manifest}")
+    source = root / "cmd" / ("brew-" + name)
+    if not source.resolve().is_relative_to(root):
+        raise SystemExit("Command points outside the tap")
+    data = source.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    if not data.startswith(b"#!/bin/sh\n") or not data.endswith(b"\n") or b"\nEND_SCRIPT\n" in data:
+        raise SystemExit(f"Expected a shell script at {source}")
+    rows.append(f"""        {name})
+            cmd='{cmd}'; version='{version}'; expected='{sha}'
+            payload() {{
+                cat <<'END_SCRIPT'
+{data.decode()}END_SCRIPT
+            }}
+            ;;""")
+template = (root / "bin/standalone.sh.in").read_text()
+out = root / "install.sh"
+out.write_text(template.replace("@COMMANDS@", "\n".join(rows)))
+out.chmod(0o755)

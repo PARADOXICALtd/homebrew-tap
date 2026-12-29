@@ -27,7 +27,10 @@ def pack(path):
     t = json.loads(path.read_text())
     v = t["version"]
     npm = json.loads((tool / "npm/package.json").read_text())
-    if (npm["name"], npm["version"], list(npm["bin"])) != (t["npm"], v, [t["command"]]):
+    commands = {t["command"]}
+    if t.get("also"):
+        commands.add(t["also"])
+    if (npm["name"], npm["version"], set(npm["bin"])) != (t["npm"], v, commands):
         raise SystemExit(f"{name} has inconsistent npm metadata")
     for m in ("cargo/Cargo.toml", "python/pyproject.toml", "ruby/" + t["gem"] + ".gemspec"):
         if f'version = "{v}"' not in (tool / m).read_text():

@@ -7,6 +7,9 @@ base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 t = json.load(open(f"{base}/tool.json")); old = t["version"]
 files = ["tool.json", "npm/package.json", "cargo/Cargo.toml", "python/pyproject.toml",
          f"ruby/{t['gem']}.gemspec", f"ruby/exe/{t['command']}", f"brew/{t['command']}"]
+shell_path = os.path.join(base, "../../shell", name)
+if os.path.isfile(shell_path):
+    files.append(f"../../shell/{name}")
 for f in files:
     s = open(f"{base}/{f}").read()
     n = s.replace(old, new, 1)
