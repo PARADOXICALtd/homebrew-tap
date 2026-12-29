@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Makes one tool install another tool's command as well, so every spelling leads to the same program.
+Homebrew is left out: it blocks a package from pulling in another one from a tap like ours.
 Usage: bin/also NAME PROGRAM      e.g. bin/also paxdox dox"""
 import json, os, re, sys
 if len(sys.argv) != 3: sys.exit(__doc__)
@@ -30,8 +31,4 @@ write(f"ruby/exe/{prog}", f'#!/usr/bin/env ruby\nputs "{prog} #{{Gem.loaded_spec
 for d in ("npm", "cargo", "python", "ruby"):
     with open(f"{base}/{d}/README.md", "a") as f: f.write(f"\nIt also installs `{prog}`.\n")
 t["also"] = prog; write("tool.json", json.dumps(t, indent=2) + "\n")
-# Homebrew: ask for the other formula, so the two never fight over one file.
-f = f"{ROOT}/Formula/{name}.rb"
-if os.path.exists(f):
-    s = open(f).read(); open(f, "w").write(s.replace("\n  def install\n", f'\n  depends_on "paradoxicaltd/tap/{prog}"\n\n  def install\n', 1))
 print(f"{name} now installs {prog} too")

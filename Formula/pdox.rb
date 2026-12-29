@@ -10,8 +10,6 @@ class Pdox < Formula
     sha256 cellar: :any_skip_relocation, all: "c6c8c9ecb393b25838f3b9866a88cd5fd0412dcdebe65cecc4eb647e901108f4"
   end
 
-  depends_on "paradoxicaltd/tap/dox"
-
   def install
     bin.install "pdox"
   end

@@ -1,9 +1,0 @@
-{
-  "version": "0.0.1",
-  "command": "p55dox",
-  "npm": "p55dox",
-  "cargo": "p55dox",
-  "pypi": "p55dox",
-  "gem": "p55dox",
-  "also": "dox"
-}
