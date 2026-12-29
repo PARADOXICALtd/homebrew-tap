@@ -13,4 +13,8 @@ license-file = "LICENSE"
 name = "paxdox"
 path = "src/main.rs"
 
+[[bin]]
+name = "dox"
+path = "src/dox.rs"
+
 [workspace]

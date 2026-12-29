@@ -8,3 +8,5 @@ pdox --lines  # Show one directory per line.
 ```
 
 [PARADOXICA Ltd.](https://paradoxica.co.uk)
+
+It also installs `dox`.

@@ -7,7 +7,7 @@ Gem::Specification.new do |s|
   s.license = "Nonstandard"
   s.required_ruby_version = ">= 3.0"
   s.metadata = { "source_code_uri" => "https://github.com/PARADOXICALtd/homebrew-tap" }
-  s.files = ["exe/p5dox", "README.md", "LICENSE"]
+  s.files = ["exe/p5dox", "exe/dox", "README.md", "LICENSE"]
   s.bindir = "exe"
-  s.executables = ["p5dox"]
+  s.executables = ["p5dox", "dox"]
 end

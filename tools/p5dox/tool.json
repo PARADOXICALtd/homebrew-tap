@@ -4,5 +4,6 @@
   "npm": "p5dox",
   "cargo": "p5dox",
   "pypi": "p5dox",
-  "gem": "p5dox"
+  "gem": "p5dox",
+  "also": "dox"
 }

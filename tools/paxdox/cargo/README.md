@@ -12,3 +12,5 @@ The search skips empty PATH entries. It checks files, so shell functions and ali
 Exit codes are 0 for matches, 1 for missing programs and 2 for invalid names.
 
 [PARADOXICA Ltd.](https://paradoxica.co.uk)
+
+It also installs `dox`.

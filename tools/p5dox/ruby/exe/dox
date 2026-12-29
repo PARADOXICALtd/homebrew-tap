@@ -1,0 +1,2 @@
+#!/usr/bin/env ruby
+puts "dox #{Gem.loaded_specs["p5dox"].version}", "PARADOXICA Ltd", "https://paradoxica.co.uk"

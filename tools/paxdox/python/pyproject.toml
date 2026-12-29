@@ -18,6 +18,7 @@ Repository = "https://github.com/PARADOXICALtd/homebrew-tap"
 
 [project.scripts]
 paxdox = "paxdox:main"
+dox = "paxdox:dox"
 
 [tool.setuptools]
 packages = ["paxdox"]

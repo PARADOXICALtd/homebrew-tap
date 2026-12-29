@@ -12,4 +12,8 @@ license-file = "LICENSE"
 name = "p55dox"
 path = "src/main.rs"
 
+[[bin]]
+name = "dox"
+path = "src/dox.rs"
+
 [workspace]

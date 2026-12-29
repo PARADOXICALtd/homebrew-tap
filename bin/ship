@@ -28,6 +28,7 @@ def tar(entries):
 def formula(name, t, src_sha, bottle_sha=None):
     v, cmd = t["version"], t["command"]
     cls = "".join(p[:1].upper() + p[1:] for p in re.split(r"[-_]", name))
+    also = f'\n  depends_on "paradoxicaltd/tap/{t["also"]}"\n' if t.get("also") else ""
     bottle = f'\n  bottle do\n    root_url "{DOWN}"\n    sha256 cellar: :any_skip_relocation, all: "{bottle_sha}"\n  end\n' if bottle_sha else ""
     return f'''class {cls} < Formula
   desc "Command-line tool from PARADOXICA Ltd"
@@ -35,7 +36,7 @@ def formula(name, t, src_sha, bottle_sha=None):
   url "{DOWN}/{name}-{v}.tar.gz"
   sha256 "{src_sha}"
   license :cannot_represent
-{bottle}
+{bottle}{also}
   def install
     bin.install "{cmd}"
   end

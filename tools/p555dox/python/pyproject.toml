@@ -18,6 +18,7 @@ Repository = "https://github.com/PARADOXICALtd/homebrew-tap"
 
 [project.scripts]
 p555dox = "p555dox:main"
+dox = "p555dox:dox"
 
 [tool.setuptools]
 packages = ["p555dox"]

@@ -11,10 +11,12 @@
   "author": "PARADOXICA Ltd",
   "license": "SEE LICENSE IN LICENSE",
   "bin": {
-    "p55dox": "cli.js"
+    "p55dox": "cli.js",
+    "dox": "dox.js"
   },
   "files": [
-    "cli.js"
+    "cli.js",
+    "dox.js"
   ],
   "publishConfig": {
     "access": "public",

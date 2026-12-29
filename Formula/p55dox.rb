@@ -10,6 +10,8 @@ class P55dox < Formula
     sha256 cellar: :any_skip_relocation, all: "9a475d59885166f3f6fedb38f46b7ec7749a183490e41bcb4fc40961937b1ede"
   end
 
+  depends_on "paradoxicaltd/tap/dox"
+
   def install
     bin.install "p55dox"
   end

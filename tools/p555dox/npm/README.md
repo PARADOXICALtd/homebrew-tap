@@ -16,3 +16,5 @@ p555dox 555 644 0755 1777
 Invalid octal input exits with status 2.
 
 [PARADOXICA Ltd.](https://paradoxica.co.uk)
+
+It also installs `dox`.

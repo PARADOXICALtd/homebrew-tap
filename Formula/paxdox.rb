@@ -10,6 +10,8 @@ class Paxdox < Formula
     sha256 cellar: :any_skip_relocation, all: "a4091c0ea62c5ce8c641cfe4cb3a1579ebd17821067011e5ac9800b009d1e80b"
   end
 
+  depends_on "paradoxicaltd/tap/dox"
+
   def install
     bin.install "paxdox"
   end
