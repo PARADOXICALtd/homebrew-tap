@@ -12,6 +12,7 @@ Homebrew: `brew install paradoxicaltd/tap/NAME`
 | dox | `dox` | `@paradoxicaltd/dox` | `paradoxica-dox` |
 | doxai | `doxai` | `doxai` | `doxai` |
 | p555dox | `p555dox` | `p555dox` | `p555dox` |
+| p55dox | `p55dox` | `p55dox` | `p55dox` |
 | p5dox | `p5dox` | `p5dox` | `p5dox` |
 | para | `para` | `@paradoxicaltd/para` | `paradoxica-para` |
 | paradox | `paradox` | `@paradoxicaltd/paradox` | `paradoxica-paradox` |
