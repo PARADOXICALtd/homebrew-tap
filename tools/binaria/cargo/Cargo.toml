@@ -1,10 +1,10 @@
 [package]
 name = "binaria"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2021"
 default-run = "binaria"
-description = "Identify build outputs by file signature without running them"
-homepage = "https://paradoxica.co.uk"
+description = "Identify build output formats with a utility from Pax Binaria"
+homepage = "https://paradoxica.co.uk/pax/"
 repository = "https://github.com/PARADOXICALtd/homebrew-tap"
 readme = "README.md"
 license-file = "LICENSE"

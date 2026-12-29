@@ -1,2 +1,28 @@
 #!/usr/bin/env ruby
-puts "binaria 0.0.1", "PARADOXICA Ltd", "https://paradoxica.co.uk"
+if ARGV.size == 1 && %w[-V --version].include?(ARGV.first)
+  puts "binaria 0.0.2"
+  exit
+end
+if ARGV.empty? || %w[-h --help].include?(ARGV.first)
+  puts "Usage: binaria FILE ...", "Identify build outputs by file signature without running them.",
+       "Pax Binaria helps port apps between macOS, Windows and Linux.", "https://paradoxica.co.uk/pax/"
+  exit
+end
+types = {
+  "7f454c46" => "ELF", "0061736d" => "WebAssembly",
+  "feedface" => "Mach-O 32", "cefaedfe" => "Mach-O 32",
+  "feedfacf" => "Mach-O 64", "cffaedfe" => "Mach-O 64",
+  "cafebabe" => "Universal Mach-O or Java class",
+  "bebafeca" => "Universal Mach-O", "cafebabf" => "Universal Mach-O",
+  "bfbafeca" => "Universal Mach-O", "4d5a" => "DOS or Windows image", "2321" => "Script"
+}
+status = 0
+ARGV.each do |path|
+  raise IOError unless File.file?(path)
+  key = File.binread(path, 4).to_s.unpack1("H*")
+  puts "#{path}  #{types[key] || types[key[0, 4]] || 'Unknown'}"
+rescue SystemCallError, IOError
+  warn "#{path}  unreadable"
+  status = 1
+end
+exit status

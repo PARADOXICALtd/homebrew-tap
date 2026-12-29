@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "binaria"
-version = "0.0.1"
-description = "Command-line tool from PARADOXICA Ltd: binaria"
+version = "0.0.2"
+description = "Identify build output formats with a utility from Pax Binaria"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "LicenseRef-Proprietary"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "PARADOXICA Ltd" }]
 
 [project.urls]
-Homepage = "https://paradoxica.co.uk"
+Homepage = "https://paradoxica.co.uk/pax/"
 Repository = "https://github.com/PARADOXICALtd/homebrew-tap"
 
 [project.scripts]

@@ -27,7 +27,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args.is_empty() || args[0] == "--help" || args[0] == "-h" {
-        println!("Usage: binaria FILE ...\nIdentify build outputs by file signature without running them.");
+        println!("Usage: binaria FILE ...\nIdentify build outputs by file signature without running them.\nPax Binaria helps port apps between macOS, Windows and Linux.\nhttps://paradoxica.co.uk/pax/");
         return ExitCode::SUCCESS;
     }
     let mut status = ExitCode::SUCCESS;

@@ -6,7 +6,7 @@ if (args.length === 1 && ["--version", "-V"].includes(args[0])) {
   process.exit(0);
 }
 if (!args.length || ["--help", "-h"].includes(args[0])) {
-  console.log("Usage: binaria FILE ...\nIdentify build outputs by file signature without running them.");
+  console.log("Usage: binaria FILE ...\nIdentify build outputs by file signature without running them.\nPax Binaria helps port apps between macOS, Windows and Linux.\nhttps://paradoxica.co.uk/pax/");
   process.exit(0);
 }
 const formats = new Map([

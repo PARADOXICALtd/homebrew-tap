@@ -30,8 +30,8 @@ def formula(name, t, src_sha, bottle_sha=None):
     cls = "".join(p[:1].upper() + p[1:] for p in re.split(r"[-_]", name))
     bottle = f'\n  bottle do\n    root_url "{DOWN}"\n    sha256 cellar: :any_skip_relocation, all: "{bottle_sha}"\n  end\n' if bottle_sha else ""
     return f'''class {cls} < Formula
-  desc "Command-line tool from PARADOXICA Ltd"
-  homepage "{SITE}"
+  desc "{t.get('description', 'Command-line tool from PARADOXICA Ltd')}"
+  homepage "{t.get('homepage', SITE)}"
   url "{DOWN}/{name}-{v}.tar.gz"
   sha256 "{src_sha}"
   license :cannot_represent
@@ -41,7 +41,7 @@ def formula(name, t, src_sha, bottle_sha=None):
   end
 
   test do
-    assert_match "{name} #{{version}}", shell_output("#{{bin}}/{cmd}")
+    assert_match "{name} #{{version}}", shell_output("#{{bin}}/{cmd} --version")
   end
 end
 '''

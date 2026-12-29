@@ -20,14 +20,14 @@ main() {
     case "${1-paradoxica}" in
         -h|--help) echo 'Usage: sh install.sh [tool] (default paradoxica)'; return ;;
         binaria)
-            cmd='binaria'; version='0.0.1'; expected='2a8df8058aad3ed5a6730c25e49c02f05a83bb81751996704beb4f737be166ac'
+            cmd='binaria'; version='0.0.2'; expected='2dfa05c3e1ab33ee8c0c31611d192a8e5c4ec8cd2e113d89245d5834ee84a72f'
             payload() {
                 cat <<'END_SCRIPT'
 #!/bin/sh
 # PARADOXICA Ltd.
 case "${1-}" in
-    --version|-V) echo 'binaria 0.0.1'; exit 0 ;;
-    --help|-h|'') printf '%s\n' 'Usage: binaria FILE ...' 'Identify build outputs by file signature without running them.'; exit 0 ;;
+    --version|-V) echo 'binaria 0.0.2'; exit 0 ;;
+    --help|-h|'') printf '%s\n' 'Usage: binaria FILE ...' 'Identify build outputs by file signature without running them.' 'Pax Binaria helps port apps between macOS, Windows and Linux.' 'https://paradoxica.co.uk/pax/'; exit 0 ;;
 esac
 status=0
 for file do

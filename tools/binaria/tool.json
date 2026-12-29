@@ -1,8 +1,10 @@
 {
-  "version": "0.0.1",
+  "version": "0.0.2",
   "command": "binaria",
   "npm": "binaria",
   "cargo": "binaria",
   "pypi": "binaria",
-  "gem": "binaria"
+  "gem": "binaria",
+  "homepage": "https://paradoxica.co.uk/pax/",
+  "description": "Identify build output formats with a utility from Pax Binaria"
 }

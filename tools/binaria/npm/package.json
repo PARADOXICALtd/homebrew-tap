@@ -1,8 +1,8 @@
 {
   "name": "binaria",
-  "version": "0.0.1",
-  "description": "Identify build outputs by file signature without running them",
-  "homepage": "https://paradoxica.co.uk",
+  "version": "0.0.2",
+  "description": "Identify build output formats with a utility from Pax Binaria",
+  "homepage": "https://paradoxica.co.uk/pax/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PARADOXICALtd/homebrew-tap.git",

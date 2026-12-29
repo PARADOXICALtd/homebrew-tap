@@ -1,8 +1,8 @@
 #!/bin/sh
 # PARADOXICA Ltd.
 case "${1-}" in
-    --version|-V) echo 'binaria 0.0.1'; exit 0 ;;
-    --help|-h|'') printf '%s\n' 'Usage: binaria FILE ...' 'Identify build outputs by file signature without running them.'; exit 0 ;;
+    --version|-V) echo 'binaria 0.0.2'; exit 0 ;;
+    --help|-h|'') printf '%s\n' 'Usage: binaria FILE ...' 'Identify build outputs by file signature without running them.' 'Pax Binaria helps port apps between macOS, Windows and Linux.' 'https://paradoxica.co.uk/pax/'; exit 0 ;;
 esac
 status=0
 for file do
